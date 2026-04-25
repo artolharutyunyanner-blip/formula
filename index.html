@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Կրճատ բազմապատկման բանաձևերի ինտերակտիվ թանգարան</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Space+Grotesk:wght@300;500;700&display=swap');
+        
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4338ca;
+            --accent: #f43f5e;
+            --bg-dark: #0f172a;
+            --card-bg: rgba(255, 255, 255, 0.95);
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            scroll-behavior: smooth;
+            background: #f8fafc; 
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        
+        h1, h2, h3, h4, .math-font {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(125deg, #f0f9ff 0%, #e0e7ff 50%, #f5f3ff 100%);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .glass-morphism {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .hero-gradient {
+            background: linear-gradient(135deg, #1e293b 0%, #4338ca 100%);
+            position: relative;
+            overflow: hidden;
+            border-radius: 0 0 5rem 5rem;
+        }
+
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(2deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        .formula-card {
+            background: var(--card-bg);
+            border-radius: 2.5rem;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid transparent;
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.05);
+        }
+
+        .formula-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            border-color: var(--primary);
+            box-shadow: 0 40px 60px -20px rgba(99, 102, 241, 0.2);
+        }
+
+        .btn-fancy {
+            background: linear-gradient(45deg, #6366f1, #a855f7);
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .btn-fancy::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .btn-fancy:hover::before {
+            left: 100%;
+        }
+
+        .section-tag {
+            background: linear-gradient(to right, #6366f1, #8b5cf6);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .certificate-bg {
+            background: #fff;
+            border: 15px solid transparent;
+            border-image: linear-gradient(45deg, #f59e0b, #fbbf24) 1;
+            box-shadow: 0 50px 100px -20px rgba(0,0,0,0.15);
+        }
+
+        .model-btn {
+            background: white;
+            border: 1px solid rgba(99, 102, 241, 0.1);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .model-btn:hover {
+            background: #6366f1;
+            color: white !important;
+            transform: translateY(-10px) rotate(2deg);
+        }
+
+        .lab-card {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .iframe-container {
+            position: relative;
+            width: 100%;
+            height: 0;
+            padding-bottom: 75%;
+        }
+        .iframe-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <div class="animated-bg"></div>
+
+    <nav class="sticky top-0 z-50 glass-morphism shadow-lg">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <h1 class="text-2xl font-black bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-rose-500 tracking-tighter uppercase">ՄԱԹԵՄԱՏԻԿԱՅԻ ԹԱՆԳԱՐԱՆ</h1>
+            <div class="flex flex-wrap justify-center gap-4 md:gap-8 text-[11px] font-black tracking-[0.15em]">
+                <a href="#formulas" class="text-slate-600 hover:text-indigo-600 transition uppercase border-b-2 border-transparent hover:border-indigo-600 pb-1">ԲԱՆԱՁԵՎԵՐ</a>
+                <a href="#3d-models" class="text-slate-600 hover:text-indigo-600 transition uppercase border-b-2 border-transparent hover:border-indigo-600 pb-1">3D ՄՈԴԵԼՆԵՐ</a>
+                <a href="#ai-lab" class="text-rose-500 hover:text-rose-600 transition uppercase border-b-2 border-rose-500 pb-1">✨ AI ԼԱԲ</a>
+                <a href="#scratch" class="text-slate-600 hover:text-indigo-600 transition uppercase border-b-2 border-transparent hover:border-indigo-600 pb-1">SCRATCH</a>
+                <a href="#textbook" class="text-emerald-600 hover:text-emerald-700 transition uppercase border-b-2 border-transparent hover:border-emerald-600 pb-1">ԴԱՍԱԳԻՐՔ</a>
+                <a href="#authors" class="text-slate-600 hover:text-indigo-600 transition uppercase border-b-2 border-transparent hover:border-indigo-600 pb-1">ՀԵՂԻՆԱԿՆԵՐ</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero-gradient py-32 text-white text-center relative mb-20 shadow-2xl">
+        <div class="relative z-10 max-w-5xl mx-auto px-6">
+            <div class="inline-block px-6 py-2 bg-rose-500/20 backdrop-blur-md rounded-full text-[10px] font-bold tracking-[0.4em] uppercase mb-8 animate-pulse border border-rose-500/30">
+                Ինտերակտիվ Անիմացիոն Աշխարհ
+            </div>
+            <h2 class="text-5xl md:text-8xl font-black mb-8 uppercase tracking-tighter leading-[0.95]">
+                Մաթեմատիկան <br/><span class="text-transparent bg-clip-text bg-gradient-to-r from-rose-300 via-indigo-200 to-white">կենդանանում է</span>
+            </h2>
+            <p class="text-xl md:text-2xl text-indigo-100/90 font-medium italic max-w-2xl mx-auto mb-12">
+                Բացահայտեք կրճատ բազմապատկման բանաձևերի գաղտնիքները գունեղ և դինամիկ միջավայրում
+            </p>
+            <div class="flex justify-center gap-6">
+                <a href="#formulas" class="btn-fancy text-white px-10 py-5 rounded-2xl font-black uppercase text-sm tracking-widest shadow-xl">Սկսել Ճամփորդությունը</a>
+            </div>
+        </div>
+        <div class="absolute top-20 left-10 w-24 h-24 bg-white/10 rounded-3xl rotate-12 floating opacity-20"></div>
+        <div class="absolute bottom-20 right-10 w-32 h-32 bg-rose-500/20 rounded-full floating opacity-30" style="animation-delay: -2s;"></div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 space-y-48 pb-32">
+
+        <section id="formulas" class="relative">
+            <div class="text-center mb-20">
+                <span class="section-tag">Պատկերասրահ</span>
+                <h3 class="text-5xl font-black text-slate-900 uppercase tracking-tight mt-6 mb-4">ԲԱՆԱՁԵՎԵՐ</h3>
+                <p class="text-slate-500 font-medium italic text-lg">Յուրաքանչյուր բանաձև մի նոր արկած է</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12" id="formula-container"></div>
+        </section>
+
+        <section id="3d-models" class="bg-gradient-to-br from-indigo-600 to-violet-800 p-12 md:p-24 rounded-[5rem] shadow-3xl relative overflow-hidden text-white">
+            <div class="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl -mr-48 -mt-48"></div>
+            <div class="relative z-10 text-center">
+                <span class="bg-white/20 text-white px-5 py-2 rounded-full text-[10px] font-black uppercase tracking-widest mb-6 inline-block">Երկրաչափական տեսք</span>
+                <h3 class="text-4xl md:text-6xl font-black uppercase mb-12 tracking-tighter">3D ՄՈԴԵԼԱՎՈՐՈՒՄ</h3>
+                
+                <div id="models-grid" class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                    <a href="https://g.co/gemini/share/610a3147ca97" target="_blank" class="model-btn p-8 rounded-[2.5rem] flex flex-col items-center text-center text-indigo-600">
+                        <i class="fas fa-cube text-4xl mb-4"></i>
+                        <span class="font-black text-xs uppercase tracking-tighter">(a+b)²</span>
+                    </a>
+                    <a href="https://gemini.google.com/share/3d8f8b18e443" target="_blank" class="model-btn p-8 rounded-[2.5rem] flex flex-col items-center text-center text-rose-500">
+                        <i class="fas fa-shapes text-4xl mb-4"></i>
+                        <span class="font-black text-xs uppercase tracking-tighter">(a-b)²</span>
+                    </a>
+                    <a href="https://gemini.google.com/share/3fce621d60e1" target="_blank" class="model-btn p-8 rounded-[2.5rem] flex flex-col items-center text-center text-emerald-500">
+                        <i class="fas fa-vector-square text-4xl mb-4"></i>
+                        <span class="font-black text-xs uppercase tracking-tighter">a²-b²</span>
+                    </a>
+                    <a href="https://gemini.google.com/share/ccc5e9a0313b" target="_blank" class="model-btn p-8 rounded-[2.5rem] flex flex-col items-center text-center text-amber-500">
+                        <i class="fas fa-boxes text-4xl mb-4"></i>
+                        <span class="font-black text-xs uppercase tracking-tighter">(a+b)³</span>
+                    </a>
+                    <a href="https://gemini.google.com/share/5383caa4ff4f" target="_blank" class="model-btn p-8 rounded-[2.5rem] flex flex-col items-center text-center text-sky-500">
+                        <i class="fas fa-layer-group text-4xl mb-4"></i>
+                        <span class="font-black text-xs uppercase tracking-tighter">(a-b)³</span>
+                    </a>
+                    <a href="https://gemini.google.com/share/5665b36a4aeb" target="_blank" class="model-btn p-8 rounded-[2.5rem] flex flex-col items-center text-center text-purple-500">
+                        <i class="fas fa-dice-d20 text-4xl mb-4"></i>
+                        <span class="font-black text-xs uppercase tracking-tighter">a³-b³</span>
+                    </a>
+                    <a href="https://gemini.google.com/share/4de26d7a1246" target="_blank" class="model-btn p-8 rounded-[2.5rem] flex flex-col items-center text-center text-orange-500">
+                        <i class="fas fa-gem text-4xl mb-4"></i>
+                        <span class="font-black text-xs uppercase tracking-tighter">a³+b³</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section id="ai-lab" class="p-12 md:p-24 bg-slate-950 rounded-[5rem] text-white shadow-3xl relative overflow-hidden">
+            <div class="absolute -bottom-48 -right-48 w-[40rem] h-[40rem] bg-rose-600/20 rounded-full blur-[120px]"></div>
+            <div class="absolute -top-48 -left-48 w-[40rem] h-[40rem] bg-indigo-600/20 rounded-full blur-[120px]"></div>
+            
+            <div class="relative z-10">
+                <div class="text-center mb-20">
+                    <span class="bg-indigo-500 text-white px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-[0.3em] mb-6 inline-block">Future Tech</span>
+                    <h3 class="text-4xl md:text-7xl font-black mb-6 uppercase tracking-tighter">✨ AI ԼԱԲՈՐԱՏՈՐԻԱ</h3>
+                    <p class="text-slate-400 mb-12 font-medium max-w-2xl mx-auto text-lg">Օգտագործեք արհեստական բանականությունը մաթեմատիկան ավելի խորը հասկանալու համար</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10 max-w-5xl mx-auto">
+                    <div class="lab-card p-12 rounded-[4rem] flex flex-col justify-between hover:scale-[1.02] transition-all border border-white/5 shadow-2xl">
+                        <div>
+                            <h4 class="text-3xl font-black mb-6 flex items-center gap-5 text-indigo-400">
+                                <i class="fas fa-brain"></i> Գեներատոր
+                            </h4>
+                            <p class="text-slate-400 mb-10 leading-relaxed font-medium">Ստացեք բացառիկ վարժություններ հենց հիմա:</p>
+                        </div>
+                        <button onclick="generateAIProblem()" class="btn-fancy w-full py-6 rounded-2xl font-black flex items-center justify-center gap-3 shadow-lg uppercase tracking-widest text-sm">
+                            Ստեղծել
+                        </button>
+                    </div>
+
+                    <div class="lab-card p-12 rounded-[4rem] flex flex-col justify-between hover:scale-[1.02] transition-all border border-white/5 shadow-2xl">
+                        <div>
+                            <h4 class="text-3xl font-black mb-6 flex items-center gap-5 text-rose-400">
+                                <i class="fas fa-medal"></i> Ստուգիր գիտելիքներդ
+                            </h4>
+                            <p class="text-slate-400 mb-10 leading-relaxed font-medium">Ստուգեք գիտելիքները և ստացեք պատվոգիր:</p>
+                        </div>
+                        <button onclick="askForNameAndStartQuiz()" class="bg-white text-slate-900 hover:bg-slate-100 w-full py-6 rounded-2xl font-black flex items-center justify-center gap-3 transition shadow-xl uppercase tracking-widest text-sm">
+                            Սկսել թեստը
+                        </button>
+                    </div>
+
+                    <div class="md:col-span-2 lab-card p-12 rounded-[4rem] border border-indigo-500/20">
+                        <h4 class="text-2xl font-black mb-8 flex items-center gap-4 text-indigo-300">
+                            <i class="fas fa-keyboard"></i> Ինտերակտիվ Լուծիչ
+                        </h4>
+                        <div class="flex flex-col sm:flex-row gap-6">
+                            <input type="text" id="userProblemInput" placeholder="Գրեք օրինակը..." class="flex-1 p-8 bg-white/5 border border-white/10 rounded-3xl outline-none focus:border-indigo-500 font-bold text-white text-xl placeholder:text-slate-600">
+                            <button onclick="solveUserProblem()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-12 py-8 rounded-3xl font-black transition-all shadow-2xl uppercase tracking-widest">
+                                ԼՈՒԾԵԼ ✨
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="ai-response-container" class="mt-16 hidden bg-white text-slate-900 p-16 rounded-[4rem] shadow-[0_50px_100px_-20px_rgba(0,0,0,0.5)] border border-indigo-100 max-h-[800px] overflow-y-auto">
+                    <div id="ai-loading" class="hidden flex flex-col items-center justify-center py-20 gap-8">
+                        <div class="w-20 h-20 border-8 border-indigo-600 border-t-rose-500 rounded-full animate-spin"></div>
+                        <p class="font-black text-indigo-600 animate-pulse tracking-[0.3em] text-sm uppercase">AI-ն մտածում է...</p>
+                    </div>
+                    <div id="ai-text-output" class="prose prose-xl prose-indigo max-w-none text-slate-700 leading-relaxed font-medium"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="scratch" class="relative">
+            <div class="text-center mb-24">
+                <span class="section-tag">Անիմացիաներ</span>
+                <h3 class="text-5xl font-black text-slate-900 uppercase tracking-tighter mt-6 mb-4">SCRATCH ԱՇԽԱՐՀ</h3>
+                <p class="text-slate-500 font-medium max-w-xl mx-auto text-lg italic">Մարզեք ձեր ուղեղը և ամրապնդեք գիտելիքները մեր ստեղծած մաթեմատիկական անիմացիաների միջոցով</p>
+            </div>
+            
+            <div id="scratch-games-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-12"></div>
+        </section>
+
+        <section id="textbook" class="p-8 md:p-16 bg-white rounded-[5rem] border border-slate-100 shadow-2xl relative overflow-hidden group">
+            <div class="absolute -bottom-40 -right-40 w-96 h-96 bg-emerald-500/10 rounded-full blur-[100px] transition-all group-hover:scale-150"></div>
+            
+            <div class="flex flex-col items-center gap-12 relative z-10">
+                <div class="text-center space-y-6 max-w-3xl">
+                    <span class="bg-emerald-100 text-emerald-700 px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-widest shadow-sm">Digital Library</span>
+                    <h3 class="text-5xl md:text-7xl font-black text-slate-900 uppercase tracking-tighter">Թվային <span class="text-emerald-600">Դասագիրք</span></h3>
+                    <p class="text-slate-500 font-medium text-xl leading-relaxed">Ամբողջական տեսական նյութը և վարժությունները հավաքված են մեկ հարմարավետ և լայնաֆորմատ թվային հարթակում:</p>
+                    <button onclick="toggleTextbook()" class="bg-slate-900 hover:bg-emerald-600 text-white font-black py-6 px-12 rounded-[2rem] shadow-2xl transition-all inline-flex items-center gap-6 text-xl uppercase tracking-widest">
+                        <i class="fas fa-book-open"></i> <span id="textbook-btn-text">ԲԱՑԵԼ ՄԵԾԱԴԻՐ</span>
+                    </button>
+                </div>
+
+                <div id="textbook-display" class="w-full hidden rounded-[3rem] shadow-[0_40px_100px_-20px_rgba(0,0,0,0.15)] overflow-hidden border-[10px] border-slate-50 transform transition-all duration-700 ease-in-out">
+                    <div class="iframe-container" style="padding-bottom: 60%;">
+                        <iframe id="textbook-iframe" src="" allowfullscreen></iframe>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="authors" class="py-24 text-center">
+            <div class="max-w-4xl mx-auto mb-24">
+                <span class="section-tag">Մեր թիմը</span>
+                <h4 class="text-indigo-600 font-black text-xs uppercase tracking-[0.5em] mt-10 mb-6">Ուսումնական նախագծի ղեկավար</h4>
+                <h3 class="text-6xl md:text-8xl font-black text-slate-900 tracking-tighter mb-8 leading-none">Դուխիկ <br>Բարսեղյան</h3>
+                <div class="w-32 h-2 bg-gradient-to-r from-indigo-600 to-rose-500 mx-auto rounded-full"></div>
+            </div>
+            <div class="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+                <div class="author-card hover:bg-indigo-50 p-8 rounded-3xl border border-slate-100 font-black text-slate-800 transition-all cursor-default flex flex-col justify-center items-center shadow-sm text-center">Արթուր <br>Հարությունյան</div>
+                <div class="author-card hover:bg-rose-50 p-8 rounded-3xl border border-slate-100 font-black text-slate-800 transition-all cursor-default flex flex-col justify-center items-center shadow-sm text-center">Մուշեղ <br>Մանասյան</div>
+                <div class="author-card hover:bg-emerald-50 p-8 rounded-3xl border border-slate-100 font-black text-slate-800 transition-all cursor-default flex flex-col justify-center items-center shadow-sm text-center">Վարազդատ <br>Սմբատյան</div>
+                <div class="author-card hover:bg-amber-50 p-8 rounded-3xl border border-slate-100 font-black text-slate-800 transition-all cursor-default flex flex-col justify-center items-center shadow-sm text-center">Վաչագան <br>Հակոբյան</div>
+                <div class="author-card hover:bg-sky-50 p-8 rounded-3xl border border-slate-100 font-black text-slate-800 transition-all cursor-default flex flex-col justify-center items-center shadow-sm text-center">Նաիրի <br>Վահանյան</div>
+                <div class="author-card hover:bg-purple-50 p-8 rounded-3xl border border-slate-100 font-black text-slate-800 transition-all cursor-default flex flex-col justify-center items-center shadow-sm text-center">Հաբեթ <br>Պետրոսյան</div>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="formulaModal" class="fixed inset-0 bg-slate-950/90 hidden z-[100] flex items-center justify-center p-6 backdrop-blur-2xl">
+        <div class="bg-white rounded-[4rem] max-w-3xl w-full shadow-[0_100px_200px_-50px_rgba(0,0,0,0.8)] relative border border-white/20 overflow-hidden animate-pop">
+            <div class="p-12 pb-6 flex justify-between items-center">
+                <div id="modalHeaderTitle"></div>
+                <button onclick="closeModal()" class="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-all">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div id="modalScrollArea" class="px-12 pb-8 max-h-[65vh] overflow-y-auto">
+                <div id="modalContent"></div>
+            </div>
+            <div class="p-12 pt-8 border-t border-slate-50 flex flex-wrap gap-6 justify-center bg-slate-50/50">
+                 <button onclick="closeModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-10 py-5 rounded-3xl font-black transition text-sm uppercase tracking-widest">
+                     ՀԵՏ
+                 </button>
+                 <button id="aiTutorBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white px-10 py-5 rounded-3xl font-black transition flex items-center gap-4 shadow-xl text-sm uppercase tracking-widest">
+                     <i class="fas fa-wand-magic-sparkles"></i> AI Բացատրություն
+                 </button>
+                 <button id="aiSpeechBtn" class="bg-rose-100 hover:bg-rose-200 text-rose-700 px-10 py-5 rounded-3xl font-black transition flex items-center gap-4 text-sm uppercase tracking-widest">
+                     <i class="fas fa-volume-up"></i> Լսել
+                 </button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-slate-950 text-white py-40 text-center relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-rose-500 to-transparent"></div>
+        <div class="max-w-5xl mx-auto px-6 relative z-10">
+            <p class="text-4xl font-black bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-rose-400 to-amber-400 mb-8 uppercase tracking-[0.3em]">ՄԱԹԵՄԱՏԻԿԱՅԻ ԱՇԽԱՐՀ</p>
+            <p class="text-slate-500 font-medium mb-16 max-w-lg mx-auto text-lg leading-relaxed">Ստեղծված է սիրով և մաթեմատիկական ճշգրտությամբ՝ Ձեր կրթական ուղին ավելի լուսավոր դարձնելու համար:</p>
+            <div class="flex justify-center gap-8 mb-20">
+                <a href="#" class="w-16 h-16 bg-white/5 rounded-3xl flex items-center justify-center hover:bg-indigo-600 transition-all hover:scale-110"><i class="fab fa-facebook-f text-xl"></i></a>
+                <a href="#" class="w-16 h-16 bg-white/5 rounded-3xl flex items-center justify-center hover:bg-rose-600 transition-all hover:scale-110"><i class="fab fa-instagram text-xl"></i></a>
+                <a href="#" class="w-16 h-16 bg-white/5 rounded-3xl flex items-center justify-center hover:bg-slate-700 transition-all hover:scale-110"><i class="fab fa-github text-xl"></i></a>
+            </div>
+            <p class="text-slate-600 font-black tracking-[0.5em] text-[11px] uppercase">© 2026 - Math Museum Project</p>
+        </div>
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, onSnapshot, doc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        let user = null;
+
+        const initAuth = async () => {
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                await signInWithCustomToken(auth, __initial_auth_token);
+            } else {
+                await signInAnonymously(auth);
+            }
+        };
+
+        initAuth();
+
+        onAuthStateChanged(auth, async (u) => {
+            user = u;
+            if (user) {
+                await ensureDefaultGames();
+                listenToScratchGames();
+            }
+        });
+
+        async function ensureDefaultGames() {
+            if (!user) return;
+            const defaults = [
+                { id: "default_sum_sq", name: "Գումարի քառակուսի", url: "https://scratch.mit.edu/projects/1298279817/fullscreen/" },
+                { id: "default_diff_sq", name: "Տարբերության քառակուսի", url: "https://scratch.mit.edu/projects/1298338609/fullscreen/" },
+                { id: "default_diff_of_sq", name: "Քառակուսիների տարբերություն", url: "https://scratch.mit.edu/projects/1298338609/fullscreen/" },
+                { id: "default_sum_cube", name: "Գումարի խորանարդ", url: "https://scratch.mit.edu/projects/1305883043/fullscreen/" },
+                { id: "default_diff_cube", name: "Տարբերության խորանարդ", url: "https://scratch.mit.edu/projects/1298617343/fullscreen/" },
+                { id: "default_diff_of_cubes", name: "Խորանարդների տարբերություն", url: "https://scratch.mit.edu/projects/1298396866/fullscreen/" }
+            ];
+
+            for (const game of defaults) {
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'scratch_links', game.id);
+                await setDoc(docRef, { name: game.name, url: game.url, createdAt: Date.now(), isDefault: true }, { merge: true });
+            }
+        }
+
+        function listenToScratchGames() {
+            if (!user) return;
+            const scratchCol = collection(db, 'artifacts', appId, 'public', 'data', 'scratch_links');
+            onSnapshot(scratchCol, (snapshot) => {
+                const container = document.getElementById('scratch-games-container');
+                if (!container) return;
+                container.innerHTML = '';
+                snapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    const card = document.createElement('div');
+                    card.className = "group bg-white p-12 rounded-[4rem] border border-slate-100 hover:border-indigo-500 hover:shadow-2xl transition-all duration-500 animate-pop flex flex-col items-center text-center relative overflow-hidden";
+                    card.innerHTML = `
+                        <div class="w-24 h-24 bg-indigo-50 rounded-[2rem] flex items-center justify-center mb-10 group-hover:bg-indigo-600 group-hover:text-white transition-all duration-500">
+                            <i class="fas fa-play-circle text-4xl"></i>
+                        </div>
+                        <h5 class="text-slate-900 font-black text-2xl mb-10 h-16 overflow-hidden">${data.name}</h5>
+                        <a href="${data.url}" target="_blank" class="w-full btn-fancy text-white font-black py-5 px-8 rounded-2xl transition shadow-xl block text-xs tracking-widest uppercase">ՍԿՍԵԼ</a>
+                    `;
+                    container.appendChild(card);
+                });
+            }, (error) => console.error("Firestore error:", error));
+        }
+    </script>
+
+    <script>
+        const apiKey = ""; 
+        const formulas = [
+            { title: "Գումարի քառակուսի", math: "(a + b)² = a² + 2ab + b²", desc: "Երկու թվերի գումարի քառակուսին հավասար է առաջին թվի քառակուսուն՝ գումարած առաջին և երկրորդ թվերի արտադրյալի կրկնապատիկը, գումարած երկրորդ թվի քառակուսին:", color: "indigo" },
+            { title: "Տարբերության քառակուսի", math: "(a - b)² = a² - 2ab + b²", desc: "Երկու թվերի տարբերության քառակուսին հավասար է առաջին թվի քառակուսուն՝ հանած առաջին և երկրորդ թվերի արտադրյալի կրկնապատիկը, գումարած երկրորդ թվի քառակուսին:", color: "rose" },
+            { title: "Քառակուսիների տարբերություն", math: "a² - b² = (a - b)(a + b)", desc: "Եկու թվերի քառակուսիների տարբերությունը հավասար է այդ թվերի տարբերության և դրանց գումարի արտադրյալին:", color: "emerald" },
+            { title: "Գումարի խորանարդ", math: "(a + b)³ = a³ + 3a²b + 3ab² + b³", desc: "Երկու թվերի գումարի խորանարդը հավասար է առաջին թվի խորանարդին՝ գումարած առաջինի քառակուսու և երկրորդի արտադրյալի եռապատիկը, գումարած առաջինի և երկրորդի քառակուսու արտադրյալի եռապատիկը, գումարած երկրորդի խորանարդը:", color: "amber" },
+            { title: "Տարբերության խորանարդ", math: "(a - b)³ = a³ - 3a²b + 3ab² - b³", desc: "Երկու թվերի տարբերության խորանարդը հավասար է առաջին թվի խորանարդից հանած առաջինի քառակուսու և երկրորդի արտադրյալի եռապատիկը, գումարած առաջինի և երկրորդի քառակուսու արտադրյալի եռապատիկը, հանած երկրորդի խորանարդը:", color: "sky" },
+            { title: "Խորանարդների գումար", math: "a³ + b³ = (a + b)(a² - ab + b²)", desc: "Երկու թվերի խորանարդների գումարը հավասար է այդ թվերի գումարի և առաջին թվի քառակուսու, առաջին և երկրորդ թվերի արտադրյալի տարբերության ու երկրորդ թվի քառակուսու գումարի արտադրյալին:", color: "purple" },
+            { title: "Խորանարդների տարբերություն", math: "a³ - b³ = (a - b)(a² + ab + b²)", desc: "Երկու թվերի խորանարդների տարբերությունը հավասար է այդ թվերի տարբերության և առաջին թվի քառակուսու, առաջին և երկրորդ թվերի արտադրյալի ու երկրորդ թվի քառակուսու գումարի արտադրյալին:", color: "orange" }
+        ];
+
+        let currentActiveFormula = null;
+        let quizState = { currentStep: 0, score: 0, questions: [], participantName: "" };
+
+        function formatMathOutput(text) {
+            let formatted = text.replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '($1)/($2)');
+            formatted = formatted.replace(/\$/g, '');
+            formatted = formatted.replace(/\\/g, '');
+            formatted = formatted.replace(/\^2/g, '²');
+            formatted = formatted.replace(/\^3/g, '³');
+            return formatted.replace(/\n/g, '<br>');
+        }
+
+        async function fetchWithRetry(url, options, retries = 5) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.ok) return await response.json();
+                } catch (e) {
+                    if (i === retries - 1) throw e;
+                }
+                await new Promise(r => setTimeout(r, Math.pow(2, i) * 1000));
+            }
+        }
+
+        async function callGemini(prompt, systemPrompt = "Դուք մաթեմատիկայի փորձառու ուսուցիչ եք։ Տրամադրեք բացատրություններ հայերենով։ ԽՍՏԻՎ ԱՐԳԵԼՎՈՒՄ Է LaTeX կոդեր։") {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            try {
+                const data = await fetchWithRetry(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }],
+                        systemInstruction: { parts: [{ text: systemPrompt }] }
+                    })
+                });
+                return data.candidates?.[0]?.content?.parts?.[0]?.text || "Սխալ AI-ի պատասխան ստանալիս։";
+            } catch (e) {
+                return "AI-ի հետ կապը խզվեց։";
+            }
+        }
+
+        function askForNameAndStartQuiz() {
+            const outputContainer = document.getElementById('ai-response-container');
+            const outputText = document.getElementById('ai-text-output');
+            outputContainer.classList.remove('hidden');
+            outputText.innerHTML = `
+                <div class="animate-pop p-10 text-center space-y-12">
+                    <h3 class="text-4xl font-black text-slate-900 uppercase tracking-tighter">ՄՈՒՏՔԱԳՐՈՒՄ</h3>
+                    <p class="text-slate-500 font-medium">Նշեք Ձեր անունը՝ պատվոգիրը պատրաստելու համար:</p>
+                    <div class="max-w-md mx-auto">
+                        <input type="text" id="participantNameInput" placeholder="Անուն Ազգանուն" class="w-full p-8 border-4 border-slate-50 rounded-[3rem] outline-none focus:border-indigo-500 text-center font-black text-4xl text-indigo-900 shadow-inner bg-slate-50">
+                    </div>
+                    <button onclick="saveNameAndStart()" class="btn-fancy px-16 py-7 rounded-3xl shadow-2xl transition text-lg font-black uppercase tracking-widest text-white">
+                        ՍԿՍԵԼ 🚀
+                    </button>
+                </div>
+            `;
+            outputContainer.scrollIntoView();
+        }
+
+        function saveNameAndStart() {
+            const nameInput = document.getElementById('participantNameInput').value.trim();
+            quizState.participantName = nameInput ? nameInput + "ին" : "Մասնակցին";
+            start7QuestionQuiz();
+        }
+
+        async function start7QuestionQuiz() {
+            const outputText = document.getElementById('ai-text-output');
+            const loader = document.getElementById('ai-loading');
+            loader.classList.remove('hidden');
+            outputText.innerHTML = "";
+
+            const prompt = `Կազմիր 7 տարբեր հարց կրճատ բազմապատկման բանաձևերի վերաբերյալ JSON ֆորմատով: {questions: [{question: "...", options: ["A) ...", "B) ...", "C) ...", "D) ..."], correct: "A"}]}`;
+            const result = await callGemini(prompt, "Return ONLY a valid JSON object.");
+            loader.classList.add('hidden');
+
+            try {
+                const cleanJson = result.replace(/```json|```/g, '').trim();
+                const data = JSON.parse(cleanJson);
+                quizState.currentStep = 0;
+                quizState.score = 0;
+                quizState.questions = data.questions;
+                renderQuizStep();
+            } catch (e) {
+                outputText.innerHTML = "<p class='text-center p-10 font-bold text-rose-500 uppercase'>Սխալ սերվերում։</p>";
+            }
+        }
+
+        function renderQuizStep() {
+            const outputText = document.getElementById('ai-text-output');
+            const q = quizState.questions[quizState.currentStep];
+            outputText.innerHTML = `
+                <div class='animate-pop space-y-12 p-4 text-center'>
+                    <p class="font-black text-indigo-500 uppercase tracking-widest text-sm">Հարց ${quizState.currentStep + 1} / 7</p>
+                    <div class='bg-indigo-50 border-4 border-white p-12 rounded-[4rem] text-4xl font-black text-slate-900 leading-tight'>
+                        ${formatMathOutput(q.question)}
+                    </div>
+                    <div class='grid grid-cols-1 sm:grid-cols-2 gap-6'>
+                        ${q.options.map((opt) => `
+                            <button onclick="handleAnswer('${opt.trim().charAt(0)}')" class="text-left p-10 rounded-[2.5rem] border-2 border-slate-50 hover:border-indigo-600 hover:bg-indigo-50 transition-all font-black text-slate-800 flex items-center gap-6 bg-white shadow-xl">
+                                <span class="w-12 h-12 bg-slate-900 text-white rounded-2xl flex items-center justify-center text-sm">${opt.trim().charAt(0)}</span>
+                                ${formatMathOutput(opt.substring(2))}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleAnswer(ans) {
+            if (ans === quizState.questions[quizState.currentStep].correct) quizState.score++;
+            quizState.currentStep++;
+            if (quizState.currentStep < 7) renderQuizStep(); else showQuizResults();
+        }
+
+        function showQuizResults() {
+            const outputText = document.getElementById('ai-text-output');
+            let content = `
+                <div class='text-center space-y-16 animate-pop py-12'>
+                    <h2 class='text-6xl font-black text-slate-900 uppercase tracking-tighter'>ԱՎԱՐՏ</h2>
+                    <div class="inline-block p-16 bg-slate-950 rounded-[4rem] text-white shadow-3xl transform rotate-3">
+                        <p class='text-8xl font-black'>${quizState.score} / 7</p>
+                    </div>
+            `;
+
+            if (quizState.score >= 5) {
+                content += `
+                    <div id="certificate-capture" class='certificate-bg p-20 rounded-[3rem] text-center relative mt-20 max-w-xl mx-auto'>
+                        <h1 class='text-5xl font-black text-amber-600 mb-8 uppercase tracking-[0.4em]'>ՊԱՏՎՈԳԻՐ</h1>
+                        <p class='text-slate-500 italic text-xl mb-12'>Շնորհվում է</p>
+                        <div class='text-4xl font-black text-slate-900 border-b-4 border-amber-500 inline-block px-12 mb-16 uppercase'>
+                            ${quizState.participantName}
+                        </div>
+                        <p class='text-slate-700 font-black text-xl uppercase tracking-widest'>ՄԱԹԵՄԱՏԻԿԱՅԻ ԳԻՏԱԿ</p>
+                        <div class='mt-20 flex justify-between items-end'>
+                             <div class="text-left text-xs font-black uppercase text-slate-400">${new Date().toLocaleDateString()}</div>
+                             <div class="w-28 h-28 bg-amber-500 rounded-full flex items-center justify-center text-white text-[12px] font-black rotate-[-15deg] shadow-2xl border-8 border-white">MATH MUSEUM</div>
+                        </div>
+                    </div>
+                    <button onclick="downloadCertificate()" class="btn-fancy text-white px-16 py-7 rounded-3xl font-black shadow-2xl transition flex items-center justify-center gap-4 mx-auto uppercase text-sm tracking-widest">
+                        <i class="fas fa-download"></i> Ներբեռնել
+                    </button>
+                `;
+            } else {
+                const simpleName = quizState.participantName.replace(/ին$/, '');
+                content += `
+                    <div class="bg-rose-50 p-12 rounded-[3rem] border-2 border-rose-100 max-w-md mx-auto">
+                        <p class='text-rose-900 font-bold text-xl'>Ավելի շատ պարապիր, ${simpleName}։</p>
+                    </div>
+                `;
+            }
+
+            content += `<button onclick="askForNameAndStartQuiz()" class="mt-12 bg-slate-100 text-slate-700 px-12 py-6 rounded-2xl font-black hover:bg-slate-200 transition uppercase text-xs tracking-widest">ՓՈՐՁԵԼ ՆՈՐԻՑ</button></div>`;
+            outputText.innerHTML = content;
+        }
+
+        async function downloadCertificate() {
+            const element = document.getElementById('certificate-capture');
+            const canvas = await html2canvas(element, { backgroundColor: '#ffffff', scale: 3 });
+            const link = document.createElement('a');
+            link.download = `Math_Museum_Certificate.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        async function generateAIProblem() {
+            const outputContainer = document.getElementById('ai-response-container');
+            const outputText = document.getElementById('ai-text-output');
+            const loader = document.getElementById('ai-loading');
+            outputContainer.classList.remove('hidden');
+            loader.classList.remove('hidden');
+            outputText.innerHTML = "";
+            const result = await callGemini("Ստեղծիր 3 հետաքրքիր վարժություն կրճատ բազմապատկման բանաձևերի վերաբերյալ:");
+            loader.classList.add('hidden');
+            outputText.innerHTML = `<div class="p-10 text-2xl font-medium text-slate-800 leading-loose">${formatMathOutput(result)}</div>`;
+            outputContainer.scrollIntoView();
+        }
+
+        async function solveUserProblem() {
+            const input = document.getElementById('userProblemInput').value;
+            if (!input) return;
+            const outputContainer = document.getElementById('ai-response-container');
+            const outputText = document.getElementById('ai-text-output');
+            const loader = document.getElementById('ai-loading');
+            outputContainer.classList.remove('hidden');
+            loader.classList.remove('hidden');
+            outputText.innerHTML = "";
+            const result = await callGemini(`Լուծիր մանրամասն: ${input}`);
+            loader.classList.add('hidden');
+            outputText.innerHTML = `<div class="p-12 bg-indigo-50/50 rounded-[3rem] border border-indigo-100 text-2xl font-medium leading-relaxed">${formatMathOutput(result)}</div>`;
+            outputContainer.scrollIntoView();
+        }
+
+        async function getAITutorExplanation() {
+            if (!currentActiveFormula) return;
+            const contentDiv = document.getElementById('modalContent');
+            const aiBtn = document.getElementById('aiTutorBtn');
+            aiBtn.disabled = true;
+            aiBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Մտածում եմ...';
+            const result = await callGemini(`Բացատրիր '${currentActiveFormula.title}' բանաձևը (${currentActiveFormula.math}) պարզ օրինակով։`);
+            
+            const existingAI = document.getElementById('aiExplanationBlock');
+            if (existingAI) existingAI.remove();
+
+            const aiSection = document.createElement('div');
+            aiSection.id = "aiExplanationBlock";
+            aiSection.className = "mt-12 p-12 bg-indigo-600 text-white rounded-[3.5rem] shadow-2xl animate-pop";
+            aiSection.innerHTML = `<p class="font-black mb-6 uppercase text-xs tracking-widest opacity-80">AI Բացատրություն ✨</p><div class="text-xl leading-relaxed">${formatMathOutput(result)}</div>`;
+            contentDiv.appendChild(aiSection);
+            
+            aiBtn.innerHTML = '<i class="fas fa-check"></i> Պատրաստ է';
+        }
+
+        async function playAIVoice(text) {
+            const btn = document.getElementById('aiSpeechBtn');
+            const original = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i>';
+            btn.disabled = true;
+            try {
+                const data = await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: `Կարդա հայերենով: ${text}` }] }],
+                        generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { voiceName: "Kore" } } }
+                    })
+                });
+                const audioData = data.candidates[0].content.parts[0].inlineData.data;
+                const binaryString = atob(audioData);
+                const bytes = new Uint8Array(binaryString.length);
+                for (let i = 0; i < binaryString.length; i++) bytes[i] = binaryString.charCodeAt(i);
+                const pcmData = new Int16Array(bytes.buffer);
+                const wavBuffer = new ArrayBuffer(44 + pcmData.length * 2);
+                const view = new DataView(wavBuffer);
+                const writeString = (offset, s) => { for (let i = 0; i < s.length; i++) view.setUint8(offset + i, s.charCodeAt(i)); };
+                writeString(0, 'RIFF'); view.setUint32(4, 32 + pcmData.length * 2, true); writeString(8, 'WAVE'); writeString(12, 'fmt ');
+                view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+                view.setUint32(24, 24000, true); view.setUint32(28, 48000, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+                writeString(36, 'data'); view.setUint32(40, pcmData.length * 2, true);
+                for (let i = 0; i < pcmData.length; i++) view.setInt16(44 + i * 2, pcmData[i], true);
+                const audio = new Audio(URL.createObjectURL(new Blob([wavBuffer], { type: 'audio/wav' })));
+                audio.play(); audio.onended = () => { btn.innerHTML = original; btn.disabled = false; };
+            } catch (e) { btn.innerHTML = original; btn.disabled = false; }
+        }
+
+        function initFormulas() {
+            const container = document.getElementById('formula-container');
+            formulas.forEach((f) => {
+                const div = document.createElement('div');
+                div.className = "formula-card p-12 cursor-pointer group";
+                div.onclick = () => {
+                    currentActiveFormula = f;
+                    const aiBtn = document.getElementById('aiTutorBtn');
+                    aiBtn.disabled = false;
+                    aiBtn.innerHTML = '<i class="fas fa-wand-magic-sparkles"></i> AI Բացատրություն';
+                    document.getElementById('modalHeaderTitle').innerHTML = `<h2 class="text-3xl font-black text-slate-900 uppercase tracking-tighter">${f.title}</h2>`;
+                    document.getElementById('modalContent').innerHTML = `
+                        <div class="bg-${f.color}-600 text-white p-16 rounded-[3.5rem] text-4xl text-center font-black mb-12 shadow-2xl transform hover:rotate-1 transition-all">${formatMathOutput(f.math)}</div>
+                        <p class="text-slate-600 font-medium leading-relaxed text-2xl text-center">${f.desc}</p>
+                    `;
+                    document.getElementById('formulaModal').classList.remove('hidden');
+                };
+                div.innerHTML = `
+                    <div class="w-12 h-12 rounded-2xl bg-${f.color}-100 flex items-center justify-center text-${f.color}-600 text-xs font-black mb-10 group-hover:bg-${f.color}-600 group-hover:text-white transition-all">∑</div>
+                    <h4 class="font-black uppercase text-slate-900 text-sm tracking-widest mb-8">${f.title}</h4>
+                    <div class="bg-slate-50 p-10 rounded-[2.5rem] text-center text-${f.color}-700 font-black text-2xl group-hover:bg-${f.color}-600 group-hover:text-white transition-all duration-500 shadow-inner">
+                        ${formatMathOutput(f.math)}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function closeModal() { document.getElementById('formulaModal').classList.add('hidden'); }
+        
+        function toggleTextbook() { 
+            const display = document.getElementById('textbook-display');
+            const iframe = document.getElementById('textbook-iframe');
+            const btnText = document.getElementById('textbook-btn-text');
+            
+            if (display.classList.contains('hidden')) {
+                display.classList.remove('hidden');
+                iframe.src = "https://heyzine.com/flip-book/612f2d76b5.html";
+                btnText.innerText = "ՓԱԿԵԼ ԴԱՍԱԳԻՐՔԸ";
+            } else {
+                display.classList.add('hidden');
+                iframe.src = "";
+                btnText.innerText = "ԲԱՑԵԼ ՄԵԾԱԴԻՐ";
+            }
+        }
+
+        document.getElementById('aiTutorBtn').addEventListener('click', getAITutorExplanation);
+        document.getElementById('aiSpeechBtn').addEventListener('click', () => playAIVoice(currentActiveFormula?.desc));
+
+        window.onload = initFormulas;
+    </script>
+</body>
+</html>
